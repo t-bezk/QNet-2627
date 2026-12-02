@@ -4,7 +4,7 @@ import order_parameter as op
 import numpy as np
 import sm_in3 as sm
 import matplotlib.pyplot as plt
-from scipy.special import gammaln
+import matplotlib.animation as animation
 from scipy.optimize import curve_fit
 import csv
 
@@ -46,6 +46,32 @@ def write_to_gen(g,fn, p):
         write.writerows(p_i)
 
 
+def make_anim(g,fn, p_range,vid_length=3.):
+
+    plot_frames = []
+
+    frame_ivl = vid_length / len(p_range)
+    fig, ax = plt.subplots()
+    for _p in p_range:
+        p_i = []
+
+        for i in range(0,2 ** (g - 2)):
+            p_inf, p_sc = get_node_param(g,i,_p)
+            p_i.append([i,p_inf, p_sc])
+        print(f'n={g}, p={_p} of {p_range[-1]}')
+        p_i = np.array(p_i).T
+        container = ax.scatter(p_i[0],p_i[1],s=4,color='blue')
+        plot_frames.append([container,
+                            ax.set_xlabel('i'),
+                            ax.set_ylabel('p_inf^i'),
+                            ax.text(0,1,f'gen={g} | p={_p:.4f}')])
+        print(len(plot_frames))
+
+    ani = animation.ArtistAnimation(fig=fig,artists=plot_frames)
+    ani.save(f'videos/{fn}.mp4',writer='ffmpeg',fps=30,dpi=500)
+
+
+
 def read_to_gen(fn, g,p, nobins = 20):
     t = np.loadtxt(f'{fn}.csv',delimiter=',').T
     plt.hist(t[1],bins=nobins,label=f'n={p}')
@@ -56,9 +82,11 @@ def read_to_gen(fn, g,p, nobins = 20):
 
 if __name__ == '__main__':
 
-    G=17
+    G=11
 
-    write_to_gen(G,'ttttr', P_TH)
+    p = np.linspace(0.5,1.,300)
+
+    make_anim(G,'op_fractal', p)
     #write_to_gen(13,'n12p0.1', P_TH-0.01)
     #write_to_gen(13,'n12p0.0', P_TH)
     #write_to_gen(13,'n12p0.6', P_TH+0.01)
@@ -71,9 +99,9 @@ if __name__ == '__main__':
     #read_to_gen('n12p0.6',13, P_TH+0.01, 30)
     #read_to_gen('n18',18, P_TH, 300)
 #
-    plt.legend()
-    plt.savefig('figures/allinall.png',dpi=500)
-    plt.show()
+    #plt.legend()
+    #plt.savefig('figures/allinall.png',dpi=500)
+    #plt.show()
 
 
 def the_rest():

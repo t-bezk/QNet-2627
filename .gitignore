@@ -1,0 +1,9 @@
+
+## figure files
+videos/
+figures/
+
+## data gen in case of breach
+*.csv
+*.mp4
+*.png
