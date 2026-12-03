@@ -2,6 +2,7 @@
 ## figure files
 videos/
 figures/
+data/
 
 ## data gen in case of breach
 *.csv

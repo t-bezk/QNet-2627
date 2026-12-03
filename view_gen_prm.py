@@ -1,11 +1,11 @@
 """Look at individual permutaions of nth gen flower"""
 
-import order_parameter as op
+
 import numpy as np
-import sm_in3 as sm
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
-from scipy.optimize import curve_fit
+import sm_in3 as sm
+import order_parameter as op
 import csv
 
 
@@ -34,13 +34,7 @@ def write_to_gen(g,fn, p):
     for i in range(0,2 ** (g - 2)):
         p_inf, p_sc = get_node_param(g,i,p)
         p_i.append([i,p_inf, p_sc])
-        #print(f'n={g}, i={i}, p={p}, p_inf={p_inf} p_sc={p_sc}')
-
-    
     p_i = np.array(p_i)
-
-    #plt.scatter(p_i.T[0],p_i.T[1],s=4)    ################################ <----------------
-    #plt.show()
     with open(f'{fn}.csv', 'w',newline='') as file:
         write = csv.writer(file)
         write.writerows(p_i)
@@ -71,37 +65,36 @@ def make_anim(g,fn, p_range,vid_length=3.):
     ani.save(f'videos/{fn}.mp4',writer='ffmpeg',fps=30,dpi=500)
 
 
+def nest(f,n):
+    if n == 0:
+        return f
+    n-=1
+    return nest(np.log2(f),n)
+
 
 def read_to_gen(fn, g,p, nobins = 20):
     t = np.loadtxt(f'{fn}.csv',delimiter=',').T
-    plt.hist(t[1],bins=nobins,label=f'n={p}')
-    plt.hist(t[2],bins=nobins,label=f'n={p}')
+    plt.scatter(nest(t[0],0),nest(t[1],0),s=1.)
+    plt.title(f'gen = {g}')
+    #plt.hist(t[1],bins=nobins,label=f'n={p}')
+    #plt.hist(t[2],bins=nobins,label=f'n={p}')
     #print(t[0])
-    #plt.savefig(f'figures/{fn}.png',dpi=500)
-    #plt.show()
+    plt.savefig(f'figures/nrr{g}.png',dpi=100)
+    plt.show()
 
 if __name__ == '__main__':
 
-    G=11
+    G = 20
 
-    p = np.linspace(0.5,1.,300)
+    #p = np.linspace(0.5,1.,300)
+    #for gen in range(3,16):
+    #write_to_gen(G,f'data/run_{G}pt', P_TH)
+        #print(f'gen {gen} write')
 
-    make_anim(G,'op_fractal', p)
-    #write_to_gen(13,'n12p0.1', P_TH-0.01)
-    #write_to_gen(13,'n12p0.0', P_TH)
-    #write_to_gen(13,'n12p0.6', P_TH+0.01)
-    #write_to_gen(13,'n12p0.2', P_TH+0.05)
-    #write_to_gen(13,'n12p0.9', P_TH+0.2)
+    #for gen in range(3,16):
+    read_to_gen(f'data/run_{G}pt', G, p=0)
+        #print(f'gen {gen} read')
 
-    #read_to_gen('tst',G, P_TH, 50)
-    #read_to_gen('n12p0.1',13, P_TH-0.01, 100)
-    #read_to_gen('n12p0.0',13, P_TH, 50)
-    #read_to_gen('n12p0.6',13, P_TH+0.01, 30)
-    #read_to_gen('n18',18, P_TH, 300)
-#
-    #plt.legend()
-    #plt.savefig('figures/allinall.png',dpi=500)
-    #plt.show()
 
 
 def the_rest():

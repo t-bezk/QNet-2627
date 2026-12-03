@@ -3,7 +3,6 @@ import perc_models as pm
 import sm_in3 as sm
 
 def route_matrix(n, i):
-
     if n < 2:
         raise ValueError("n must be >= 2")
     if not -1 <= i < 2 ** (n - 1):
@@ -112,7 +111,6 @@ def eliminate_penultimate(W, E):
 
 def repeat_star_to_3(n, i, p):
     """"""
-
     E = route_matrix(n - 2, i - 1).astype(bool)   ## edge pattern from the Kronecker structure
     W = get_weighted_route(n, i, p)
     while W.shape[0] > 3:

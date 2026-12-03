@@ -1,12 +1,11 @@
 
-import itertools
+
 from collections import namedtuple
 from functools import reduce
-import matplotlib.pyplot as plt
-
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+
 
 Flower = namedtuple("Flower", "edges n_nodes first_deep U V n")
 Rules = namedtuple("Rules", "seri para name")
@@ -16,9 +15,7 @@ CLASSICAL = Rules(seri=lambda a, b: a * b,
                   name="classical")
 
 
-# ---------------------------------------------------------------------------
-# 1. Flower generator
-# ---------------------------------------------------------------------------
+
 def uv_flower(U, V, n):
     """n-th generation (U,V) flower.  Each generation replaces every link (u,v) by a
     U-link path and a V-link path in parallel, each with fresh interior nodes.
@@ -47,9 +44,7 @@ def uv_flower(U, V, n):
     return Flower(edges, N, first_deep, U, V, n)
 
 
-# ---------------------------------------------------------------------------
-# helpers
-# ---------------------------------------------------------------------------
+
 def _evaluate(weights, U, V, rules):
     """Collapse link values to one A-B value per trial, one generation at a time.
     weights: (trials, (U+V)^n) in uv_flower edge order."""
@@ -79,9 +74,7 @@ def sponge_crossing_exact(U, V, n, w, rules=CLASSICAL):
     return w
 
 
-# ---------------------------------------------------------------------------
-# 2. Monte Carlo sponge crossing
-# ---------------------------------------------------------------------------
+
 def mc_sponge_crossing(flower, q, rules=CLASSICAL, w=1.0, trials=2000, seed=None,
                        max_cells=2e7):
     """Monte Carlo estimate of the A-B crossing value.
@@ -107,9 +100,7 @@ def mc_sponge_crossing(flower, q, rules=CLASSICAL, w=1.0, trials=2000, seed=None
     return vals.mean(), vals.std(ddof=1) / np.sqrt(len(vals))
 
 
-# ---------------------------------------------------------------------------
-# 3. Monte Carlo order parameter
-# ---------------------------------------------------------------------------
+
 def mc_order_parameter(flower, q, rules=CLASSICAL, trials=500, mode="AB", seed=None):
     """Monte Carlo order parameter: the fraction of deepest-layer nodes connected to the
     boundary, averaged over random link configurations.
